@@ -1,0 +1,12 @@
+{
+  "name": "mobile-banking-app",
+  "version": "1.0.0",
+  "description": "Simple mobile-friendly banking app with Node.js showing balance and withdrawal.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.4"
+  }
+}

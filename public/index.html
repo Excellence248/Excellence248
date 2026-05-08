@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Banking</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header>
+      <h1>My Mobile Bank</h1>
+      <p>Balance and Withdrawal</p>
+    </header>
+
+    <section class="balance-card">
+      <h2>Current Balance</h2>
+      <div id="balance" class="balance-value">0</div>
+      <div id="message" class="message"></div>
+    </section>
+
+    <section class="withdraw-card">
+      <h2>Withdraw Funds</h2>
+      <label for="amount">Amount</label>
+      <input id="amount" type="number" placeholder="Enter amount" min="1" />
+      <button id="withdrawBtn">Withdraw</button>
+    </section>
+  </div>
+
+  <script>
+    const balanceEl = document.getElementById('balance');
+    const messageEl = document.getElementById('message');
+    const amountEl = document.getElementById('amount');
+    const withdrawBtn = document.getElementById('withdrawBtn');
+
+    async function loadBalance() {
+      const response = await fetch('/api/balance');
+      const data = await response.json();
+      balanceEl.textContent = `₦ ${data.balance.toFixed(2)}`;
+      messageEl.textContent = `Hello, ${data.name}!`;
+    }
+
+    async function withdraw() {
+      const value = Number(amountEl.value);
+      if (!value || value <= 0) {
+        messageEl.textContent = 'Enter a valid withdrawal amount.';
+        return;
+      }
+
+      const response = await fetch('/api/withdraw', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amount: value }),
+      });
+
+      const result = await response.json();
+      messageEl.textContent = result.message;
+      if (result.success) {
+        balanceEl.textContent = `₦ ${result.balance.toFixed(2)}`;
+        amountEl.value = '';
+      }
+    }
+
+    withdrawBtn.addEventListener('click', withdraw);
+    window.addEventListener('load', loadBalance);
+  </script>
+</body>
+</html>
